@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GloireCar · course en ligne à 3</title>
+<meta name="description" content="GloireCar : jeu de course de voitures en ligne dans le navigateur, jusqu'à 3 pilotes en même temps.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- 1 · Accueil : nom et pseudo -->
+  <section class="ecran" id="ecran-accueil" aria-labelledby="titre-accueil">
+    <div class="accueil">
+      <div class="accueil-gauche">
+        <ol class="etapes" aria-label="Étapes">
+          <li class="actif" aria-current="step"><span class="num">1</span>Profil</li>
+          <li><span class="num">2</span>Personnage</li>
+          <li><span class="num">3</span>Salon</li>
+        </ol>
+
+        <div class="marque">
+          <div class="marque-titre">
+            <svg width="56" height="56" viewBox="0 0 4 4" shape-rendering="crispEdges" aria-hidden="true">
+              <rect width="4" height="4" fill="#F2F4F8"/>
+              <rect x="0" y="0" width="1" height="1" fill="#0D1017"/><rect x="2" y="0" width="1" height="1" fill="#0D1017"/>
+              <rect x="1" y="1" width="1" height="1" fill="#0D1017"/><rect x="3" y="1" width="1" height="1" fill="#0D1017"/>
+              <rect x="0" y="2" width="1" height="1" fill="#0D1017"/><rect x="2" y="2" width="1" height="1" fill="#0D1017"/>
+              <rect x="1" y="3" width="1" height="1" fill="#0D1017"/><rect x="3" y="3" width="1" height="1" fill="#0D1017"/>
+            </svg>
+            <h1 id="titre-accueil">GloireCar</h1>
+          </div>
+          <p class="sous-titre">Course en ligne · 3 pilotes en même temps</p>
+        </div>
+
+        <p class="invitation" id="invitation" hidden></p>
+
+        <form id="form-profil" class="carte formulaire" novalidate>
+          <div class="champ">
+            <label for="nom">Ton nom</label>
+            <input id="nom" name="nom" type="text" autocomplete="name" placeholder="Prénom et nom" maxlength="40" required>
+          </div>
+          <div class="champ">
+            <label for="pseudo">Ton pseudo de pilote</label>
+            <input id="pseudo" name="pseudo" type="text" maxlength="12" placeholder="Ex. FlashBrazza" aria-describedby="aide-pseudo" required>
+            <span class="aide" id="aide-pseudo">3 à 12 caractères · visible par les autres joueurs</span>
+          </div>
+          <p class="erreur" id="erreur-profil" role="alert"></p>
+          <button type="submit" class="cta">
+            CONTINUER
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+
+        <p class="note">Se joue au clavier sur PC · Chrome, Edge, Firefox</p>
+      </div>
+
+      <div class="accueil-visuel" aria-hidden="true">
+        <svg viewBox="0 0 560 720" preserveAspectRatio="xMidYMid slice">
+          <rect width="560" height="720" fill="#121721"/>
+          <path d="M120 760 C120 520 460 520 440 330 S140 120 260 -40" fill="none" stroke="#E9ECF2" stroke-width="152"/>
+          <path d="M120 760 C120 520 460 520 440 330 S140 120 260 -40" fill="none" stroke="#E5484D" stroke-width="152" stroke-dasharray="22 22"/>
+          <path d="M120 760 C120 520 460 520 440 330 S140 120 260 -40" fill="none" stroke="#232A36" stroke-width="134"/>
+          <path d="M120 760 C120 520 460 520 440 330 S140 120 260 -40" fill="none" stroke="#F2F4F8" stroke-opacity="0.5" stroke-width="4" stroke-dasharray="26 24"/>
+          <g transform="translate(297 134) rotate(-50) scale(1.5)">
+            <rect x="-17" y="-17" width="5" height="10" rx="2" fill="#07090D"/><rect x="12" y="-17" width="5" height="10" rx="2" fill="#07090D"/>
+            <rect x="-17" y="8" width="5" height="11" rx="2" fill="#07090D"/><rect x="12" y="8" width="5" height="11" rx="2" fill="#07090D"/>
+            <rect x="-14" y="-24" width="28" height="48" rx="10" fill="#FF7A1A"/>
+            <rect x="-10" y="-11" width="20" height="11" rx="3" fill="#0D1017" fill-opacity="0.85"/>
+            <rect x="-9" y="9" width="18" height="7" rx="2" fill="#0D1017" fill-opacity="0.6"/>
+            <rect x="-2" y="-24" width="4" height="13" fill="#0D1017" fill-opacity="0.3"/>
+          </g>
+          <g transform="translate(378 425) rotate(44) scale(1.5)">
+            <rect x="-17" y="-17" width="5" height="10" rx="2" fill="#07090D"/><rect x="12" y="-17" width="5" height="10" rx="2" fill="#07090D"/>
+            <rect x="-17" y="8" width="5" height="11" rx="2" fill="#07090D"/><rect x="12" y="8" width="5" height="11" rx="2" fill="#07090D"/>
+            <rect x="-14" y="-24" width="28" height="48" rx="10" fill="#33C7F0"/>
+            <rect x="-10" y="-11" width="20" height="11" rx="3" fill="#0D1017" fill-opacity="0.85"/>
+            <rect x="-9" y="9" width="18" height="7" rx="2" fill="#0D1017" fill-opacity="0.6"/>
+          </g>
+          <g transform="translate(302 550) rotate(57) scale(1.5)">
+            <rect x="-17" y="-17" width="5" height="10" rx="2" fill="#07090D"/><rect x="12" y="-17" width="5" height="10" rx="2" fill="#07090D"/>
+            <rect x="-17" y="8" width="5" height="11" rx="2" fill="#07090D"/><rect x="12" y="8" width="5" height="11" rx="2" fill="#07090D"/>
+            <rect x="-14" y="-24" width="28" height="48" rx="10" fill="#F5D33D"/>
+            <rect x="-10" y="-11" width="20" height="11" rx="3" fill="#0D1017" fill-opacity="0.85"/>
+            <rect x="-9" y="9" width="18" height="7" rx="2" fill="#0D1017" fill-opacity="0.6"/>
+          </g>
+        </svg>
+        <div class="info-visuel">
+          <span class="pastilles"><span style="background:#FF7A1A"></span><span style="background:#33C7F0"></span><span style="background:#F5D33D"></span></span>
+          <p>Crée un salon, envoie le code à 2 amis, et la course démarre dès que vous êtes 3, chacun chez soi.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Choix du personnage -->
+  <section class="ecran" id="ecran-perso" aria-labelledby="titre-perso" hidden>
+    <div class="conteneur">
+      <div class="entete">
+        <ol class="etapes" aria-label="Étapes">
+          <li class="fait"><span class="num">1</span>Profil</li>
+          <li class="actif" aria-current="step"><span class="num">2</span>Personnage</li>
+          <li><span class="num">3</span>Salon</li>
+        </ol>
+        <div class="badge-pilote">
+          <span class="avatar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9D1DE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+          <span class="petit">Pilote</span>
+          <strong class="pseudo-courant"></strong>
+        </div>
+      </div>
+
+      <div class="titres">
+        <h1 id="titre-perso">Choisis ton pilote</h1>
+        <p>Chaque pilote a sa voiture et ses points forts. Clique sur une carte pour voir ses statistiques.</p>
+      </div>
+
+      <div class="perso-corps">
+        <div class="grille-pilotes" id="grille-pilotes" role="radiogroup" aria-label="Pilotes"></div>
+
+        <div class="carte detail-pilote">
+          <div class="detail-visuel">
+            <span id="detail-casque"></span>
+            <span id="detail-voiture"></span>
+          </div>
+          <div class="detail-texte">
+            <div class="detail-nom">
+              <h2 id="detail-nom"></h2>
+              <span id="detail-voiture-nom"></span>
+            </div>
+            <p id="detail-desc"></p>
+          </div>
+          <div class="stats" id="detail-stats"></div>
+          <button type="button" class="cta" id="btn-vers-salon">
+            VALIDER ET ALLER AU SALON
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Salon en ligne -->
+  <section class="ecran" id="ecran-salon" aria-labelledby="titre-salon" hidden>
+    <div class="conteneur">
+      <div class="entete">
+        <ol class="etapes" aria-label="Étapes">
+          <li class="fait"><span class="num">1</span>Profil</li>
+          <li class="fait"><button type="button" class="lien-etape" id="retour-perso"><span class="num">2</span>Personnage</button></li>
+          <li class="actif" aria-current="step"><span class="num">3</span>Salon</li>
+        </ol>
+        <div class="statut-reseau" id="statut-reseau"><span class="point"></span><span id="statut-texte">Connexion…</span></div>
+      </div>
+
+      <div class="titres">
+        <h1 id="titre-salon">Salon de course</h1>
+        <p id="salon-sous-titre">Envoie le code à tes amis. La course démarre quand les 3 pilotes sont prêts.</p>
+      </div>
+
+      <div class="salon-corps">
+        <div class="salon-gauche">
+          <div class="carte boite-code">
+            <div>
+              <span class="etiquette">CODE DU SALON</span>
+              <span class="code" id="code-salon">···-···</span>
+            </div>
+            <div class="boutons-code">
+              <button type="button" class="fantome" id="btn-copier-code">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9D1DE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+                Copier le code
+              </button>
+              <button type="button" class="fantome" id="btn-copier-lien">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9D1DE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+                Copier le lien
+              </button>
+              <button type="button" class="fantome" id="btn-reessayer" hidden>Réessayer la connexion</button>
+            </div>
+          </div>
+
+          <div class="places" id="places"></div>
+
+          <form class="carte rejoindre" id="form-rejoindre">
+            <label for="code-ami">Tu as reçu le code d'un ami ? Rejoins sa partie :</label>
+            <input id="code-ami" type="text" placeholder="Ex. K7Q-29F" maxlength="7" autocomplete="off" spellcheck="false">
+            <button type="submit" class="fantome">Rejoindre</button>
+          </form>
+        </div>
+
+        <div class="salon-droite">
+          <div class="carte reglages">
+            <div class="reglages-titre">
+              <h2>Réglages de la course</h2>
+              <span id="reglages-note">Choisis par l'hôte</span>
+            </div>
+            <div class="liste-circuits" id="liste-circuits" role="radiogroup" aria-label="Circuit"></div>
+            <div class="ligne-tours">
+              <span>Nombre de tours</span>
+              <div class="choix-tours" id="choix-tours" role="radiogroup" aria-label="Nombre de tours"></div>
+            </div>
+          </div>
+
+          <div class="zone-lancer">
+            <button type="button" class="cta" id="btn-lancer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+              <span id="btn-lancer-texte">LANCER LA COURSE</span>
+            </button>
+            <span class="info-lancer" id="info-lancer"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Course -->
+  <section class="ecran ecran-course" id="ecran-course" aria-label="Course" hidden>
+    <canvas id="canvas-course" aria-label="Vue de la course : la caméra suit ta voiture"></canvas>
+
+    <div class="hud hud-haut-gauche">
+      <div class="hud-bloc">
+        <span class="hud-etiquette">POSITION</span>
+        <span class="hud-position"><span id="hud-position">1</span><span class="e">e</span><span class="sur" id="hud-position-sur"> / 3</span></span>
+      </div>
+      <div class="sep"></div>
+      <div class="hud-bloc">
+        <span class="hud-etiquette">TOUR</span>
+        <span class="hud-valeur" id="hud-tour">1 / 3</span>
+      </div>
+      <div class="sep"></div>
+      <div class="hud-bloc">
+        <span class="hud-etiquette">TEMPS</span>
+        <span class="hud-valeur" id="hud-temps">00:00.00</span>
+        <span class="hud-petit" id="hud-meilleur">Meilleur tour --:--</span>
+      </div>
+    </div>
+
+    <div class="hud hud-carte">
+      <div class="carte-titre">
+        <span class="hud-etiquette" id="mini-nom">CIRCUIT</span>
+        <strong id="mini-km"></strong>
+      </div>
+      <canvas id="minicarte" width="230" height="168" aria-label="Carte du circuit entier avec la position des pilotes"></canvas>
+      <div class="carte-progression">
+        <div class="ligne"><span id="mini-tour-label">Tour parcouru</span><strong id="mini-parcouru">0 km</strong></div>
+        <div class="barre"><div id="mini-barre"></div></div>
+      </div>
+    </div>
+
+    <button type="button" class="hud hud-pause" id="btn-pause" aria-label="Ouvrir le menu">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#F2F4F8" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      Pause
+      <kbd>Échap</kbd>
+    </button>
+
+    <div class="hud hud-classement">
+      <span class="hud-etiquette">CLASSEMENT EN DIRECT</span>
+      <ol id="classement"></ol>
+    </div>
+
+    <div class="hud hud-vitesse">
+      <div class="vitesse"><span id="hud-vitesse">0</span><span class="unite">km/h</span></div>
+      <div class="turbo">
+        <div class="turbo-ligne"><span id="hud-turbo-label">TURBO PRÊT</span><kbd>Espace</kbd></div>
+        <div class="barre"><div id="hud-turbo-barre"></div></div>
+      </div>
+    </div>
+
+    <div class="hud hud-touches">
+      <span><kbd>↑</kbd>Accélérer</span>
+      <span><kbd>↓</kbd>Freiner</span>
+      <span><kbd>←</kbd><kbd>→</kbd>Tourner</span>
+      <span><kbd>Espace</kbd>Turbo</span>
+    </div>
+
+    <div class="decompte" id="decompte" aria-live="assertive"></div>
+    <div class="message-course" id="message-course" aria-live="polite"></div>
+
+    <div class="menu-pause" id="menu-pause" hidden>
+      <div class="carte menu-carte" role="dialog" aria-modal="true" aria-labelledby="titre-menu">
+        <h2 id="titre-menu">Pause</h2>
+        <p id="menu-note">La course continue pour les autres pendant que ce menu est ouvert.</p>
+        <button type="button" class="cta" id="btn-reprendre">REPRENDRE</button>
+        <button type="button" class="fantome" id="btn-quitter-course">Quitter la partie</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Résultats -->
+  <section class="ecran" id="ecran-resultats" aria-labelledby="res-titre" hidden>
+    <div class="conteneur">
+      <div class="titres">
+        <span class="surtitre" id="res-surtitre">COURSE TERMINÉE</span>
+        <h1 id="res-titre">Arrivée !</h1>
+      </div>
+      <div class="resultats-corps">
+        <div class="podium" id="podium"></div>
+        <div class="resultats-droite">
+          <div class="bandeau-perso" id="res-perso"></div>
+          <div class="carte tableau">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">POS.</th>
+                  <th scope="col">PILOTE</th>
+                  <th scope="col">PERSONNAGE</th>
+                  <th scope="col" class="droite">TEMPS</th>
+                  <th scope="col" class="droite">MEILLEUR TOUR</th>
+                </tr>
+              </thead>
+              <tbody id="res-table"></tbody>
+            </table>
+          </div>
+          <div class="boutons-fin">
+            <button type="button" class="cta" id="btn-revanche">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg>
+              REVANCHE
+            </button>
+            <button type="button" class="fantome grand" id="btn-changer">Changer de pilote</button>
+            <button type="button" class="fantome grand" id="btn-quitter">Quitter</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="js/donnees.js"></script>
+<script src="js/piste.js"></script>
+<script src="js/reseau.js"></script>
+<script src="js/course.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
