@@ -24,6 +24,7 @@ Sans amis connectés, l'hôte peut aussi lancer la course seul pour s'entraîner
 | Tourner | ← → ou Q / D (A / D en QWERTY) |
 | Turbo | Espace |
 | Pause / menu | Échap |
+| Couper / remettre le son | M |
 
 ## Circuits
 
@@ -34,6 +35,15 @@ Sans amis connectés, l'hôte peut aussi lancer la course seul pour s'entraîner
 | Port | 6,4 km | Docks et conteneurs, chicanes serrées |
 
 La caméra suit ta voiture et une mini-carte montre le circuit entier avec la position des 3 pilotes.
+
+## Son
+
+- **Salon** : musique d'ambiance en boucle, petit signal quand un pilote arrive ou part.
+- **Course** : moteur qui monte en régime et change de rapport, turbo, crissement des pneus, bruit de terre hors piste,
+  chocs contre les murs, décompte 3-2-1-GO, signal à chaque tour et fanfare d'arrivée.
+  Le moteur des autres pilotes s'entend quand ils sont proches, à gauche ou à droite selon leur position.
+- Tout le son est créé par le navigateur (Web Audio) : aucun fichier audio, aucun droit d'auteur.
+- Bouton « Son activé / coupé » dans le salon et dans le menu pause, ou touche **M** pendant la course.
 
 ## Mettre le jeu en ligne (GitHub Pages)
 
@@ -59,6 +69,7 @@ js/donnees.js       pilotes, circuits et couleurs
 js/piste.js         construction de la piste et du décor
 js/course.js        conduite, caméra, mini-carte, tours et classement
 js/reseau.js        salon en ligne (PeerJS)
+js/son.js           musique du salon et bruits de course (Web Audio)
 js/app.js           enchaînement des écrans
 vendor/peerjs.min.js bibliothèque PeerJS 1.5.5 (licence MIT, voir vendor/LICENSE-peerjs.txt)
 ```

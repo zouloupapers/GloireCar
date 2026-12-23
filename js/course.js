@@ -95,6 +95,9 @@ GC.Course = function (opts) {
   this.dernierHud = 0;
   this.mauvaisSens = 0;
   this.messageFin = 0;
+  this.dernierChoc = 0;
+  this.horsPiste = false;
+  this.virageSon = 0;
 
   var N = this.piste.n, P = this.piste;
   opts.joueurs.forEach(function (j, k) {
@@ -125,6 +128,7 @@ GC.Course = function (opts) {
   window.addEventListener('resize', this._taille);
   this.redimensionner();
   this.preparerMinicarte();
+  if (GC.Son) GC.Son.courseDebut();
 
   this._boucle = function (ts) { self.boucle(ts); };
   requestAnimationFrame(this._boucle);
@@ -136,6 +140,7 @@ GC.Course = function (opts) {
 GC.Course.prototype.detruire = function () {
   this.detruit = true;
   clearInterval(this._reseau);
+  if (GC.Son) GC.Son.courseFin();
   window.removeEventListener('keydown', this._clavier);
   window.removeEventListener('keyup', this._clavier);
   window.removeEventListener('blur', this._flou);
@@ -155,6 +160,10 @@ GC.Course.prototype.clavier = function (e, bas) {
     Space: 'turbo', ShiftLeft: 'turbo', ShiftRight: 'turbo'
   };
   if (c === 'Escape' && bas) { this.basculerMenu(); e.preventDefault(); return; }
+  if (c === 'KeyM' && bas && !e.repeat && GC.Son) {
+    this.message(GC.Son.basculer() ? 'SON ACTIVÉ' : 'SON COUPÉ', 1000);
+    return;
+  }
   if (map[c]) {
     if (this.menuOuvert) return;
     this.touches[map[c]] = bas;
@@ -202,6 +211,7 @@ GC.Course.prototype.boucle = function (ts) {
     if (!this.moi.fini) this.t += dt;
   }
   this.lisserDistants(dt);
+  this.majSon(enPause);
   if (this.visible()) {
     this.dessiner(dt);
     if (maintenant - this.dernierHud > 90) { this.majHud(); this.dernierHud = maintenant; }
@@ -223,6 +233,7 @@ GC.Course.prototype.physique = function (dt) {
 
   var suivi = P.suivre(v.x, v.y, v.idx, 30, 60);
   var surRoute = Math.abs(suivi.lat) <= L + 12;
+  this.horsPiste = !surRoute;
   if (!surRoute) vmaxEff *= 0.5;
 
   v.frein = false;
@@ -240,6 +251,7 @@ GC.Course.prototype.physique = function (dt) {
   if (!surRoute) v.s -= Math.sign(v.s) * Math.min(Math.abs(v.s), 160 * dt);
 
   var vit = Math.abs(v.s);
+  this.virageSon = dir ? Math.max(0, Math.min(0.6, (vit / st.vmax - 0.78) * 2.5)) : 0;
   var f = Math.min(1, vit / 160) * (1 - 0.55 * Math.min(1, vit / st.vmax));
   v.a += dir * st.tourne * f * dt * (v.s >= 0 ? 1 : -1);
 
@@ -264,6 +276,9 @@ GC.Course.prototype.physique = function (dt) {
     v.y = P.y[i] + ny * sgn * mur;
     var ta = Math.atan2(P.ty[i], P.tx[i]);
     var ecart = Math.atan2(Math.sin(ta - v.a), Math.cos(ta - v.a));
+    var impact = (Math.abs(ecart) < Math.PI / 2 ? Math.abs(Math.sin(ecart)) : 1) * Math.abs(v.s) / st.vmax;
+    var ici = performance.now();
+    if (impact > 0.06 && ici - this.dernierChoc > 300 && GC.Son) { this.dernierChoc = ici; GC.Son.choc(Math.min(1, impact * 2.5)); }
     // on perd surtout la vitesse qui part dans le mur, puis la voiture glisse le long
     if (Math.abs(ecart) < Math.PI / 2) {
       v.s *= 1 - 0.45 * Math.abs(Math.sin(ecart));
@@ -301,11 +316,13 @@ GC.Course.prototype.physique = function (dt) {
       v.best = v.best == null ? tempsTour : Math.min(v.best, tempsTour);
       if (v.toursFaits >= this.tours) {
         v.fini = true; v.tf = this.t;
+        if (GC.Son) GC.Son.ui('arrivee');
         this.message('ARRIVÉE ! ' + GC.formatTemps(v.tf, true), 2600);
         var cb = this.opts.surFin;
         setTimeout(function () { if (!self.detruit && cb) cb(); }, 2600);
       } else {
         var dernierTour = v.toursFaits + 1 === this.tours;
+        if (GC.Son) GC.Son.ui('tour');
         this.message((dernierTour ? 'DERNIER TOUR · ' : 'TOUR ' + (v.toursFaits + 1) + ' / ' + this.tours + ' · ') + GC.formatTemps(tempsTour, true), 2200);
       }
     }
@@ -325,8 +342,26 @@ GC.Course.prototype.afficherDecompte = function (txt) {
   var el = this.hud.decompte;
   if (!el || el.textContent === txt) return;
   el.textContent = txt;
+  if (txt && GC.Son) GC.Son.bip(txt);
   el.classList.remove('pulse'); void el.offsetWidth; if (txt) el.classList.add('pulse');
   el.classList.toggle('go', txt === 'GO !');
+};
+
+/* ---------- Son ---------- */
+GC.Course.prototype.majSon = function (enPause) {
+  if (!GC.Son) return;
+  var v = this.moi, self = this;
+  var silence = enPause || !this.visible();
+  var autres = [];
+  this.voitures.forEach(function (o) {
+    if (o === v || o.parti) return;
+    autres.push({ id: o.id, s: o.s, dx: o.dispX - v.x, dy: o.dispY - v.y });
+  });
+  var pilote = this.phase === 'course' && !v.fini && !this.menuOuvert;
+  GC.Son.majCourse({
+    s: v.s, gaz: pilote && !!this.touches.haut, turbo: v.turbo, frein: v.frein,
+    virage: pilote ? self.virageSon : 0, horsPiste: this.horsPiste, silence: silence, autres: autres
+  });
 };
 
 /* ---------- Réseau ---------- */

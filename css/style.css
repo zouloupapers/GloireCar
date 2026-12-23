@@ -163,6 +163,21 @@ input::placeholder { color: #7D889B; }
 .stat .segs span { flex: 1; height: 10px; border-radius: 3px; background: var(--bord); }
 .detail-pilote .cta { margin-top: auto; }
 
+/* ---------- Bouton son ---------- */
+.entete-droite { display: flex; align-items: center; gap: 10px; }
+.btn-son {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
+  background: var(--carte); border: 1px solid var(--bord); border-radius: 999px;
+  color: var(--texte2); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn-son:hover { background: var(--carte2); color: var(--texte); }
+.btn-son .ico-off { display: none; }
+.btn-son.coupe .ico-on { display: none; }
+.btn-son.coupe .ico-off { display: inline; }
+.btn-son.coupe { color: var(--texte3); }
+.btn-son.large { justify-content: center; height: 50px; border-radius: 10px; font-size: 14px; background: var(--carte2); border-color: var(--bord2); }
+.btn-son.large kbd { margin-left: 4px; }
+
 /* ---------- 3 · Salon ---------- */
 .statut-reseau { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--carte); border: 1px solid var(--bord); border-radius: 999px; font-size: 13px; color: var(--texte2); }
 .statut-reseau .point { width: 8px; height: 8px; border-radius: 4px; background: var(--accent); }

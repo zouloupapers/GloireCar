@@ -75,6 +75,7 @@
       $('ecran-' + n).hidden = n !== nom;
     });
     etat.ecran = nom;
+    GC.Son.musique(nom === 'salon');
     if (nom !== 'resultats') { clearInterval(etat.minuterieResultats); etat.minuterieResultats = null; }
     window.scrollTo(0, 0);
     var titre = $('ecran-' + nom).querySelector('h1');
@@ -147,6 +148,7 @@
       var carte = e.target.closest('.carte-pilote');
       if (!carte) return;
       etat.pilote = carte.dataset.id;
+      GC.Son.ui('clic');
       ecrire('pilote', etat.pilote);
       rendrePilotes();
       var nouvelle = document.querySelector('.carte-pilote[data-id="' + etat.pilote + '"]');
@@ -236,6 +238,7 @@
           pilote: GC.pilote(j.pilote).id
         });
         diffuserSalon();
+        GC.Son.ui('rejoint');
         toast(String(j.pseudo || 'Un pilote').slice(0, 12) + ' a rejoint le salon.');
       } else if (msg.t === 'pilote') {
         var jo = etat.joueurs.find(function (x) { return x.id === deQui; });
@@ -247,7 +250,10 @@
     }
     // messages reçus par un invité
     if (msg.t === 'salon') {
+      var avant = etat.joueurs.length;
       etat.joueurs = msg.joueurs || [];
+      if (avant && etat.joueurs.length > avant) GC.Son.ui('rejoint');
+      else if (etat.joueurs.length < avant) GC.Son.ui('parti');
       etat.reglages = msg.reglages || etat.reglages;
       etat.phase = msg.phase || 'salon';
       if (msg.retour && (etat.ecran === 'course' || etat.ecran === 'resultats')) {
@@ -275,7 +281,7 @@
     if (etat.course) etat.course.retirer(id);
     etat.reseau.diffuser({ t: 'parti', id: id });
     diffuserSalon();
-    if (j) toast(j.pseudo + ' a quitté le salon.');
+    if (j) { GC.Son.ui('parti'); toast(j.pseudo + ' a quitté le salon.'); }
   }
 
   function diffuserSalon(retour) {
@@ -397,12 +403,14 @@
       var b = e.target.closest('.choix-circuit');
       if (!b || b.disabled) return;
       etat.reglages.circuit = b.dataset.id;
+      GC.Son.ui('clic');
       diffuserSalon();
     });
     $('choix-tours').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-tours]');
       if (!b || b.disabled) return;
       etat.reglages.tours = Number(b.dataset.tours);
+      GC.Son.ui('clic');
       diffuserSalon();
     });
     $('btn-lancer').addEventListener('click', function () {
@@ -563,7 +571,30 @@
     $('btn-quitter').addEventListener('click', quitterPartie);
   }
 
+  /* ---------- Son ---------- */
+  function majBoutonsSon() {
+    var on = GC.Son.estActif();
+    ['btn-son', 'btn-son-menu'].forEach(function (id) {
+      var b = $(id);
+      if (!b) return;
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('coupe', !on);
+      b.querySelector('.txt-son').textContent = on ? 'Son activé' : 'Son coupé';
+    });
+  }
+  function initSon() {
+    // les navigateurs n'autorisent le son qu'après un premier clic ou une touche
+    document.addEventListener('pointerdown', GC.Son.debloquer, true);
+    document.addEventListener('keydown', GC.Son.debloquer, true);
+    ['btn-son', 'btn-son-menu'].forEach(function (id) {
+      $(id).addEventListener('click', function () { GC.Son.basculer(); });
+    });
+    GC.Son.surChangement(majBoutonsSon);
+    majBoutonsSon();
+  }
+
   /* ---------- Démarrage ---------- */
+  initSon();
   initAccueil();
   initPerso();
   initSalon();
